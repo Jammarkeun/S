@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💚</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        :root {
+            --primary-green: #2e7d32;
+            --light-green: #4caf50;
+            --pale-green: #e8f5e9;
+            --dark-green: #1b5e20;
+            --accent: #ff5252;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--pale-green) 0%, #c8e6c9 100%);
+            color: var(--dark-green);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Page container */
+        .page-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Page styling - only one page visible at a time */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 1;
+        }
+        
+        /* Welcome Page */
+        .welcome-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            animation: fadeIn 1.5s ease-out;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+        
+        .welcome-content::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, transparent 20%, var(--light-green) 20%, transparent 30%);
+            opacity: 0.05;
+            transform: rotate(30deg);
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-green);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50);
+            width: 100px;
+            height: 3px;
+            background: var(--light-green);
+            border-radius: 3px;
+        }
+        
+        .intro {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+        
+        .btn {
+            background: var(--light-green);
+            color: white;
+            border: none;
+            padding: 16px 45px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 6px 15px rgba(76, 175, 80, 0.3);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 100%;
+            background: var(--primary-green);
+            transition: all 0.4s ease;
+            z-index: -1;
+            border-radius: 50px;
+        }
+        
+        .btn:hover::before {
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.4);
+        }
+        
+        /* Gallery Page */
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .gallery-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            perspective: 1000px;
+            margin-bottom: 40px;
+        }
+        
+        .gallery-item {
+            height: 300px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            transform-style: preserve-3d;
+            background: linear-gradient(145deg, #66bb6a, #4caf50);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .gallery-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.7) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 1;
+        }
+        
+        .gallery-item:hover {
+            transform: translateY(-10px) rotateX(5deg) rotateY(5deg) scale(1.03);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2), 0 0 40px rgba(76, 175, 80, 0.3);
+        }
+        
+        .gallery-item:hover::before {
+            opacity: 1;
+        }
+        
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px;
+            text-align: center;
+            transform: translateY(100%);
+            transition: transform 0.4s ease;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+        }
+        
+        .gallery-item:hover .gallery-caption {
+            transform: translateY(0);
+        }
+        
+        .gallery-nav {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        /* Confession Letter */
+        .confession-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .confession-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 8px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--light-green), var(--primary-green));
+        }
+        
+        .letter-content {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            text-align: left;
+            min-height: 400px;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .letter-content p {
+            margin-bottom: 20px;
+            min-height: 1.7em;
+        }
+        
+        .signature {
+            text-align: right;
+            margin-top: 40px;
+            font-style: italic;
+            font-weight: bold;
+            color: var(--primary-green);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+        }
+        
+        /* Typewriter cursor effect */
+        .typewriter {
+            border-right: 2px solid var(--light-green);
+            animation: blink 1s step-end infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { border-color: transparent; }
+            50% { border-color: var(--light-green); }
+        }
+        
+        /* Modal */
+        .confession-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        
+        .confession-modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            transform: scale(0.9);
+            transition: transform 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .confession-modal.active .modal-content {
+            transform: scale(1);
+        }
+        
+        .modal-content h2 {
+            margin-bottom: 30px;
+            color: var(--primary-green);
+            font-size: 2rem;
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Music Player */
+        .music-player {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50px;
+            padding: 12px 18px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 999;
+            opacity: 0;
+            transform: translateY(100px);
+            transition: all 0.5s ease;
+        }
+        
+        .music-player.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .play-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--light-green);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .play-btn:hover {
+            background: var(--primary-green);
+            transform: scale(1.1);
+        }
+        
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .volume-slider {
+            width: 70px;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 5px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+        }
+        
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--light-green);
+            cursor: pointer;
+        }
+        
+        .song-title {
+            font-size: 0.85rem;
+            color: var(--dark-green);
+            margin-left: 8px;
+        }
+        
+        /* Visualizer */
+        .visualizer {
+            display: flex;
+            align-items: flex-end;
+            height: 28px;
+            gap: 2px;
+            margin-left: 8px;
+        }
+        
+        .bar {
+            width: 3px;
+            background: var(--light-green);
+            border-radius: 2px;
+            height: 5px;
+            transition: height 0.2s ease;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Floating elements */
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(76, 175, 80, 0.15);
+            filter: blur(20px);
+            z-index: -1;
+            animation: float 15s ease-in-out infinite;
+        }
+        
+        .fe-1 {
+            width: 200px;
+            height: 200px;
+            top: 10%;
+            left: 5%;
+            animation-duration: 20s;
+        }
+        
+        .fe-2 {
+            width: 150px;
+            height: 150px;
+            top: 70%;
+            right: 10%;
+            animation-duration: 18s;
+            animation-delay: 1s;
+            background: rgba(27, 94, 32, 0.1);
+        }
+        
+        .fe-3 {
+            width: 120px;
+            height: 120px;
+            bottom: 15%;
+            left: 15%;
+            animation-duration: 22s;
+            animation-delay: 0.5s;
+            background: rgba(104, 159, 56, 0.2);
+        }
+        
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(15px, 15px) rotate(5deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        
+        /* Hearts animation */
+        .hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: var(--light-green);
+            opacity: 0;
+            animation: fall 8s linear infinite;
+        }
+        
+        @keyframes fall {
+            0% {
+                top: -10%;
+                opacity: 0;
+                transform: translateX(0) rotate(0deg);
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                top: 110%;
+                opacity: 0;
+                transform: translateX(100px) rotate(360deg);
+            }
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--primary-green);
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.8);
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            margin-top: auto;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .intro {
+                font-size: 1.1rem;
+            }
+            
+            .gallery-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .confession-container {
+                padding: 25px 15px 25px 25px;
+            }
+            
+            .confession-container::before {
+                width: 5px;
+            }
+            
+            .music-player {
+                bottom: 10px;
+                right: 10px;
+                left: 10px;
+                border-radius: 15px;
+                padding: 10px 15px;
+            }
+            
+            .song-title {
+                display: none;
+            }
+            
+            .welcome-content, .confession-container {
+                padding: 25px;
+            }
+            
+            .btn {
+                padding: 14px 35px;
+                font-size: 1.1rem;
+            }
+            
+            .letter-content {
+                max-height: 50vh;
+                font-size: 1rem;
+            }
+        }
+        
+        /* Scrollbar styling */
+        .letter-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .letter-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .letter-content::-webkit-scrollbar-thumb {
+            background: var(--light-green);
+            border-radius: 10px;
+        }
+        
+        .letter-content::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-green);
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating background elements -->
+    <div class="floating-element fe-1"></div>
+    <div class="floating-element fe-2"></div>
+    <div class="floating-element fe-3"></div>
+    
+    <div class="container">
+        <div class="page-container">
+            <!-- Welcome Page -->
+            <section id="welcome" class="page active">
+                <div class="welcome-content">
+                    <h1>Hello Shyshy nhelnhel utay! 💚</h1>
+                    <p class="intro">Eto na yung request mo whaha<br>Sana hindi mo magustuhan (joke)</p>
+                    <button class="btn" onclick="showPage('gallery')">
+                        <span>Enter the Gallery</span>
+                        <i class="fas fa-arrow-right" style="margin-left: 10px;"></i>
+                    </button>
+                </div>
+            </section>
+            
+            <!-- Gallery Page -->
+            <section id="gallery" class="page">
+                <div class="gallery-header">
+                    <h1>HAHAHA basta mga pic mo yan</h1>
+                    <p class="intro">Happy birthday agad sayo hahaha</p>
+                </div>
+                
+                <div class="gallery-container">
+                    <div class="gallery-item">
+                        <img src="imgs/1.png" alt="wow naman">
+                        <div class="gallery-caption">wow naman</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="imgs/10.png" alt="wow naman talaga">
+                        <div class="gallery-caption">wow naman talaga</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="imgs/3.png" alt="talaga namang wow">
+                        <div class="gallery-caption">talaga namang wow</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="imgs/4.png" alt="wow na wow">
+                        <div class="gallery-caption">wow na wow</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="imgs/5.png" alt="wow wow wow">
+                        <div class="gallery-caption">wow wow wow</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="imgs/6.jpg" alt="wow at talaga naman">
+                        <div class="gallery-caption">wow at talaga naman</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="imgs/7.jpg" alt="talaga namang wow na wow">
+                        <div class="gallery-caption">talaga namang wow na wow</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="imgs/8.png" alt="wow talaga namang wow">
+                        <div class="gallery-caption">wow talaga namang wow</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="imgs/9.png" alt="talaga namang wow na talaga">
+                        <div class="gallery-caption">talaga namang wow na talaga</div> 
+                    </div>
+                </div>
+                
+                <div class="gallery-nav">
+                    <button class="btn" onclick="showPage('welcome')">
+                        <i class="fas fa-arrow-left" style="margin-right: 10px;"></i>
+                        Back
+                    </button>
+                    <button class="btn" onclick="showConfessionPrompt()">
+                        Next
+                        <i class="fas fa-arrow-right" style="margin-left: 10px;"></i>
+                    </button>
+                </div>
+            </section>
+            
+            <!-- Confession Letter -->
+            <section id="confession" class="page">
+                <div class="confession-container">
+                    <h1>💌 | Hala ano to, dejoke</h1>
+                    <div class="letter-content" id="letter-content">
+                        <!-- Paragraphs will be dynamically added here -->
+                    </div>
+                    <p class="signature" id="signature"></p>
+                </div>
+                
+                <footer>
+                    Made with 💚 by Cutie Jm
+                </footer>
+            </section>
+        </div>
+    </div>
+    
+    <!-- Confirmation Modal -->
+    <div class="confession-modal" id="confirmation-modal">
+        <div class="modal-content">
+            <h2>Shy... can I be honest with you? (Mag yes ka please)</h2>
+            <button class="btn" onclick="showConfession()">Yes</button>
+        </div>
+    </div>
+    
+    <!-- Music Player -->
+    <div class="music-player" id="music-player">
+        <div class="player-controls">
+            <button class="play-btn" id="play-btn">
+                <i class="fas fa-play"></i>
+            </button>
+            <div class="volume-control">
+                <i class="fas fa-volume-up"></i>
+                <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.1" value="0.5">
+            </div>
+        </div>
+        <div class="song-title" id="song-title">Kusapiling</div>
+        <div class="visualizer" id="visualizer">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+        </div>
+    </div>
+    
+    <div class="hearts" id="hearts"></div>
+    
+    <!-- Audio Element -->
+    <audio id="bg-music" loop>
+        <source src="kusapiling - Made with Clipchamp.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+    
+    <script>
+        // Page navigation functions
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show the selected page
+            document.getElementById(pageId).classList.add('active');
+        }
+        
+        // Function to show confession prompt
+        function showConfessionPrompt() {
+            document.getElementById('confirmation-modal').classList.add('active');
+        }
+        
+        // Audio player functionality
+        const audio = document.getElementById('bg-music');
+        const playBtn = document.getElementById('play-btn');
+        const volumeSlider = document.getElementById('volume-slider');
+        const musicPlayer = document.getElementById('music-player');
+        const visualizer = document.getElementById('visualizer');
+        const bars = visualizer.querySelectorAll('.bar');
+        
+        // Set initial volume
+        audio.volume = volumeSlider.value;
+        
+        // Play/Pause functionality
+        playBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                animateVisualizer();
+            } else {
+                audio.pause();
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+                stopVisualizer();
+            }
+        });
+        
+        // Volume control
+        volumeSlider.addEventListener('input', () => {
+            audio.volume = volumeSlider.value;
+        });
+        
+        // Visualizer animation
+        function animateVisualizer() {
+            bars.forEach(bar => {
+                const randomHeight = Math.floor(Math.random() * 25) + 5;
+                bar.style.height = `${randomHeight}px`;
+            });
+            
+            if (!audio.paused) {
+                requestAnimationFrame(animateVisualizer);
+            }
+        }
+        
+        function stopVisualizer() {
+            bars.forEach(bar => {
+                bar.style.height = '5px';
+            });
+        }
+        
+        // Function to show confession letter with typewriter effect
+        function showConfession() {
+            document.getElementById('confirmation-modal').classList.remove('active');
+            
+            // Show the confession page
+            showPage('confession');
+            
+            // Show and activate music player
+            musicPlayer.classList.add('active');
+            
+            // Play the music
+            setTimeout(() => {
+                audio.play();
+                playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                animateVisualizer();
+                createHearts();
+                
+                // Start typewriter effect after a short delay
+                setTimeout(startTypewriter, 500);
+            }, 100);
+        }
+        
+        // Typewriter effect for long messages
+        function startTypewriter() {
+            const letterContent = document.getElementById('letter-content');
+            const signatureElement = document.getElementById('signature');
+            
+            // Clear any existing content
+            letterContent.innerHTML = '';
+            
+            // Your full message
+            const fullMessage = [
+                "Shy hello haha,",
+                "Pwede maging honest sayo? Una, wala akong plano talaga na gawin to. I mean hindi ko inexpect na darating sa point na mag lo-long message ako sayo ng ganito haha. I was just living my life lang e alam mo yun walang masyadong seryoso sa buhay haha.",
+                "And I was okay like that pero ayon dumating ka and I've been wanting to tell you this for a while now sa totoo lang dapat matagal ko na tong sinabi sayo na everytime na nakikita kita, hindi ko alam bakit kinakabahan ako and hindi alam gagawin haha hindi naman ako ganito dati.",
+                "Ang pinopoint ko lang is... I've fallen for you, YES I have feelings for youu, I do like youu shy. And akala ko sakin nalang talaga to wala akong plano na iparating sayo haha pero ayon nga dahil nakwekwento kita kila pogs at nakapagsabi na din ako kay pastor about sa nararamdaman ko sayo kaya nalaman nadin ng iba huhu.",
+                "At hindi ko din naman akalain na darating sa point na mag iingay sila about sa pagkakagusto ko sayo huhuhu (basta iyak to haha), medyo nagsisisi din ako na sinabi ko pa sa iba pero di ako galat sa kanila ha pero wala e andito na yan nagawa ko na tsaka masaya sila eh edi go ahaha.",
+                "At alam ko din na alam mo na - na may gusto ako sayo and dito ako mas na-amaze sayo, hindi ka nailang sakin and you act na parang hindi mo alam and wala kang clue about sa feelings ko sayo, thank you don nakita ko yung maturity mo.",
+                "Kaya if tatanungin mo ako kung ano mga nagustuhan ko sayo mapapagod lang ako mag type HAHAH kung gusto mo tanungin mo nalang ako in person handa naman akong sabihin sayo lahat HAHA.",
+                "Pero ayon nga nahihiya na din ako sayo dahil sa iba mo pa nalalaman yung mga ganto, hindi pa mismo sakin kaya eto ako ngayon. Gusto kita shy, nung una akala ko mawawala din pero habang tumatagal mas lalo pang lumalim yung pagkagusto ko sayo.",
+                "To the point na inaabangan ko na pagdating mo sa church dati hanggang ngayon padin naman pero iniiwasan ko at syempre focus muna dapat sa Lord (haha sorry aa kahiya pero dapat mong malaman).",
+                "Nung di ka pa namin nakakasama, ngayon na nakakasama na kita mas nag iba yung presence mo sakin, yung ngiti mo, yung tawa mo, the way you act, laugh and think, at yung pagiging maangas mo and cute at the same time.",
+                "Yung pagiging simple and soft mo, I also admire your kindness, your passion, and the way you see things, shyyy you're not just beautiful on the outside, but you have the most beautiful soul I've ever encountered and ayooon that's when I realize na gusto na talaga kita.",
+                "Pero ayon, sorry talaga kung natagalan ako dahil hindi ko alam kung pano sisimulan at pano gagawin lalo at alam mo na, pero eto ako pinag pray ko na din muna to kay God kung time na ba na umamin ako sayo.",
+                "And kagabi may message akong nakuha from kuya mimak's preaching about timing and I guess yun na yung sagot ko from God na umamin ako sayo tsaka need nadin talaga na umamin na umamin ako sayo.",
+                "At tsaka ramdam ko na sayo na gusto mo ng malaman lahat at sorry ulit I owe you an explanations sorry sorryy. So eto ako naglakas loob na kahit sa message lang and website na ginawa ko.",
+                "Gusto ko sanaaa in person ko sabihin pero hindi ako makahanap ng timing. Shy wala akong pressure na binibigay sayo ha, hindi ako humihingi ng reciprocation ang sakin lang gusto ko lang sabihin sayo lahat.",
+                "And sorry dahil nagkaroon pa ng mga tanong diyan sa isip mo na pwede ko naman sabihin matagal na, sorry talagaa.",
+                "At shy kung meron mang chance sayo (if ever lang haa hindi ako umaasa at wala akong pressure sayoo) I'd be happy to take your hand and say 'pwede ba kitang ligawan?'.",
+                "Pero sa ngayonnn to be honest I'm still not in my best version of myself, may mga bagay pa akong dapat ayusin and dapat gawin sa buhay (WHAHAHA aa kala mo manliligaw na e no, gusto ko lang iexplain situation ko ngayon).",
+                "And yung reason kung bakit hindi pa kita kayang ipursue ngayon) at ayon may masasaktan lang kapag tinuloy ko to ng ako mismo hindi pa okay.",
+                "Kaya sana naunawaan mo kahit magulo ako mag explain huhu gusto ko ayusin mun sarili ko bago kita i pursue gusto ko yung tatanggapin mo if ever man is yung best version of myself na.",
+                "So ayon lang naman gusto ko lang maging honest sayo, wala akong hinihinging kapalit sayo if may sasabihin ka about sa confession kong ito go, pero kung wala go lang din.",
+                "I know timing matters and maybe right now, what we have is enough. So I'll let God to write the rest our story dahil mas alam ni Lord lahat at the best kapag si Lord ang nagsulat.",
+                "Shyyy I'll wait, patiently, if it's meant to be. But for now, alagaan muna natin yung friendship na meron tayo shy at mas mag grow pa tayo togethere sa Lord.",
+                "Take your time para i process to mas gusto pa kitang makilala and maka close pa kaya siguro yun muna tayo (for now) and sorry ulitttt natagalan, yun lang shy ayaw ko na ng nagiisip kapa about dito nadadagan pa iniisip mo ih.",
+                "Yun lang naman thank youuu shy sobra Godbless you shy!"
+            ];
+            
+            const signature = "Cutie Jm";
+            
+            // Create paragraph elements for each line
+            fullMessage.forEach((line, index) => {
+                const p = document.createElement('p');
+                p.id = `line${index + 1}`;
+                letterContent.appendChild(p);
+            });
+            
+            // Type each line with a delay
+            let currentLine = 0;
+            let currentChar = 0;
+            let delay = 25; // typing speed in ms
+            
+            function typeNextLine() {
+                if (currentLine < fullMessage.length) {
+                    const lineElement = document.getElementById(`line${currentLine + 1}`);
+                    
+                    function typeChar() {
+                        if (currentChar < fullMessage[currentLine].length) {
+                            lineElement.innerHTML = fullMessage[currentLine].substring(0, currentChar + 1) + '<span class="typewriter"></span>';
+                            currentChar++;
+                            setTimeout(typeChar, delay);
+                        } else {
+                            lineElement.innerHTML = fullMessage[currentLine];
+                            currentChar = 0;
+                            currentLine++;
+                            
+                            // Scroll to keep the latest text visible
+                            lineElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            
+                            setTimeout(typeNextLine, 300);
+                        }
+                    }
+                    
+                    typeChar();
+                } else {
+                    // Type the signature
+                    let sigChar = 0;
+                    
+                    function typeSignature() {
+                        if (sigChar < signature.length) {
+                            signatureElement.innerHTML = signature.substring(0, sigChar + 1) + '<span class="typewriter"></span>';
+                            sigChar++;
+                            setTimeout(typeSignature, delay);
+                        } else {
+                            signatureElement.innerHTML = signature;
+                        }
+                    }
+                    
+                    typeSignature();
+                }
+            }
+            
+            typeNextLine();
+        }
+        
+        // Function to create falling hearts
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts');
+            heartsContainer.innerHTML = '';
+            
+            for (let i = 0; i < 50; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '💚';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                heartsContainer.appendChild(heart);
+            }
+        }
+        
+        // Add interactive elements to gallery items
+        document.querySelectorAll('.gallery-item').forEach(item => {
+            // Add random slight rotation to each item
+            const rotation = (Math.random() * 6) - 3;
+            item.style.transform = `rotate(${rotation}deg)`;
+            
+            item.addEventListener('mouseenter', () => {
+                item.style.animation = 'pulse 2s infinite';
+            });
+            
+            item.addEventListener('mouseleave', () => {
+                item.style.animation = '';
+            });
+        });
+        
+        // Initialize with some hearts
+        createHearts();
+    </script>
+</body>
+</html>
